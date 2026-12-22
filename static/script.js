@@ -39,11 +39,15 @@ async function scanReview() {
                         <h4 style="color:${color}">${res.prediction.toUpperCase()}</h4>
                         <strong>${res.confidence}% Confidence</strong>
                     </div>
-                    <p style="font-size:0.9rem; margin-top:10px; color:#ccc">"${res.text}"</p>
+                    <p style="font-size:0.9rem; margin-top:10px; color:#ccc"></p>
                     <div class="track"><div class="fill" style="width:${res.confidence}%; background:${color}"></div></div>
                 `;
+                // Set as text, never as HTML: it can come from any website.
+                card.querySelector('p').textContent = `"${res.text}"`;
                 list.appendChild(card); // Injects new card into the grid
             });
+        } else {
+            alert(data.error || "Something went wrong. Try again.");
         }
     } catch (err) {
         alert("Neural link severed. Ensure app.py is online.");

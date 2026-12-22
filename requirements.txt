@@ -1,0 +1,6 @@
+beautifulsoup4
+flask
+nltk
+pandas
+requests
+scikit-learn==1.8.0

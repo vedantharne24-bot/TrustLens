@@ -1,18 +1,12 @@
 import pandas as pd
 import pickle
-import re
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem.porter import PorterStemmer
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score
 
-nltk.download('stopwords')
-ps = PorterStemmer()
-stop_words = set(stopwords.words('english'))
+from text_cleaning import clean_text
 
 print("1. Loading dataset...")
 df = pd.read_csv("fake_reviews_dataset.csv")
@@ -29,11 +23,6 @@ if len(df['label'].unique()) < 2:
     print("Error: Dataset must contain both CG (Fake) and OR (Real) labels.")
     exit()
 
-def clean_text(text):
-    review = re.sub('[^a-zA-Z]', ' ', str(text))
-    review = review.lower().split()
-    return ' '.join([ps.stem(w) for w in review if w not in stop_words])
-
 print("2. Cleaning data...")
 df['cleaned'] = df['text_'].apply(clean_text)
 
@@ -43,7 +32,7 @@ pipeline = Pipeline([
     ('model', LogisticRegression(max_iter=2000))
 ])
 
-X_train, X_test, y_train, y_test = train_test_split(df['cleaned'], df['label'], test_size=0.2, stratify=df['label'])
+X_train, X_test, y_train, y_test = train_test_split(df['cleaned'], df['label'], test_size=0.2, stratify=df['label'], random_state=42)
 
 print("4. Training Pipeline...")
 pipeline.fit(X_train, y_train)
